@@ -27,9 +27,7 @@ def card(title, body, w=None, h=None):
     w, h = w or W, h or H
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">'
             f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="16" fill="#0a1626" stroke="#123a5e" stroke-width="1.5"/>'
-            f'<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00e5ff" stop-opacity="0"/><stop offset=".5" stop-color="#00e5ff"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></linearGradient>'
-            f'<clipPath id="tc"><rect x="16" y="1" width="{w-32}" height="3"/></clipPath></defs>' + STYLE.replace("__W__", str(w)) +
-            f'<g clip-path="url(#tc)"><rect class="sw" x="0" y="1" width="120" height="2" fill="url(#sg)"/></g>'
+            + STYLE +
             f'<text x="28" y="44" {F} font-size="21" font-weight="700" fill="#00e5ff">{title}</text>{body}</svg>')
 
 
@@ -37,10 +35,8 @@ STYLE = ('<style>@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)
          '@keyframes fadein{from{opacity:0}to{opacity:1}}'
          '@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}'
          '@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}'
-         '@keyframes sweep{from{transform:translateX(-120px)}to{transform:translateX(__W__px)}}'
          '.g{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}'
-         '.dot{animation:pulse 2.4s ease-in-out infinite}'
-         '.sw{animation:sweep 4.5s linear infinite}</style>')
+         '.dot{animation:pulse 2.4s ease-in-out infinite}</style>')
 
 
 def collect():
@@ -113,23 +109,8 @@ def profile_card(d):
     out.append('<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5ff" stop-opacity="0.45"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></linearGradient></defs>')
     out.append(f'<polygon points="{x0},{yb} {line} {x1},{yb}" fill="url(#ar)" style="animation:fadein 1.5s .8s both"/>'
                f'<polyline points="{line}" pathLength="1" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="1" style="animation:draw 2s ease-out both"/>')
-    path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    out.append(f'<circle r="4.5" fill="#fff"><animateMotion dur="7s" begin="2s" repeatCount="indefinite" path="{path}"/></circle>'
-               f'<circle r="9" fill="#00e5ff" opacity=".3"><animateMotion dur="7s" begin="2s" repeatCount="indefinite" path="{path}"/></circle>')
     out.append(f'<text x="467" y="40" {F} font-size="13" fill="#8fb3c9" text-anchor="end">letztes Jahr</text>')
     return card(f"{USER}", "".join(out), pw, ph)
-
-
-def stats_card(d):
-    u = d["user"]
-    stars = sum(r["stargazers_count"] for r in d["repos"])
-    rows = [("Sterne", stars), ("Öffentliche Repos", len(d["repos"])), ("Follower", u["followers"]),
-            ("Folge ich", u["following"]), ("Contributions (12 Mon.)", d["total"])]
-    out = []
-    for i, (k, v) in enumerate(rows):
-        y = 84 + i * 26
-        out.append(f'<circle class="dot" style="animation-delay:{i*0.35:.2f}s" cx="34" cy="{y-5}" r="4" fill="#00e5ff"/><text x="48" y="{y}" {F} font-size="16" fill="#8fb3c9">{k}</text><text x="492" y="{y}" {M} font-size="17" font-weight="700" fill="#e7f3ff" text-anchor="end">{v}</text>')
-    return card("Stats", "".join(out))
 
 
 if __name__ == "__main__":
@@ -138,5 +119,5 @@ if __name__ == "__main__":
     except Exception as e:
         print("Fehler:", e)
         sys.exit(1)
-    for name, fn in [("profile", profile_card), ("stats", stats_card), ("hours", hours_card), ("langs", langs_card)]:
+    for name, fn in [("profile", profile_card), ("hours", hours_card), ("langs", langs_card)]:
         open(f"{name}.svg", "w").write(fn(d))
