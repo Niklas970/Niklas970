@@ -109,9 +109,6 @@ def profile_card(d):
     out.append('<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e5ff" stop-opacity="0.45"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></linearGradient></defs>')
     out.append(f'<polygon points="{x0},{yb} {line} {x1},{yb}" fill="url(#ar)" style="animation:fadein 1.5s .8s both"/>'
                f'<polyline points="{line}" pathLength="1" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="1" style="animation:draw 2s ease-out both"/>')
-    path = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    out.append(f'<circle r="4.5" fill="#fff"><animateMotion dur="7s" begin="2s" repeatCount="indefinite" path="{path}"/></circle>'
-               f'<circle r="9" fill="#00e5ff" opacity=".3"><animateMotion dur="7s" begin="2s" repeatCount="indefinite" path="{path}"/></circle>')
     out.append(f'<text x="467" y="40" {F} font-size="13" fill="#8fb3c9" text-anchor="end">letztes Jahr</text>')
     return card(f"{USER}", "".join(out), pw, ph)
 
